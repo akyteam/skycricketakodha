@@ -494,6 +494,40 @@
 
   // Refresh once every 10 minutes to limit API requests.
   setInterval(loadMatches, 10 * 60 * 1000);
+</script><style>
+  .match.is-live { background:#2a0f12; border:2px solid #ff4d4d; }
+  .match.is-live .status { color:#ff6b6b; }
+</style>
+<script>
+  // Score team ke naam se jodo
+  getScore = function (match, index) {
+    const team = getName(match, index).toLowerCase();
+    return (Array.isArray(match.score) ? match.score : [])
+      .filter(s => String(s.inning || "").toLowerCase()
+        .startsWith(team + " inning"))
+      .map(s => `${s.r}/${s.w} (${s.o} ov)`)
+      .join(" & ") || "—";
+  };
+
+  // Live match sahi pehchano
+  const oldState = matchState;
+  matchState = function (match) {
+    if (match.matchEnded) return "result";
+    if (match.matchStarted) return "live";
+    return oldState(match);
+  };
+
+  // Live upar, laal rang, players khule hue
+  const oldRender = render;
+  render = function () {
+    allMatches.sort((a, b) =>
+      (matchState(b) === "live") - (matchState(a) === "live"));
+    oldRender();
+    const live = [...matchesBox.children].filter(card =>
+      card.querySelector(".status").textContent.includes("Live"));
+    live.forEach(card => card.classList.add("is-live"));
+    live[0]?.querySelector(".scorecard-btn").click();
+  };
 </script>
 </body>
   </html>
